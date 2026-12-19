@@ -97,10 +97,10 @@ const AccountManager: React.FC<AccountManagerProps> = ({ accounts, transactions,
           }
         }
       });
-
-      const currentLiquid = Number(acc.initial_balance) + balanceChange;
-      const currentInvested = Number(acc.initial_invested_balance || 0) + investmentMovements;
-      const totalPatrimony = currentLiquid + currentInvested;
+      const  roundMoney  =  (v:  number)  =>  Math.round(v  *  100)  /  100  ||  0;
+      const currentLiquid = roundMoney(Number(acc.initial_balance) + balanceChange);
+      const currentInvested = roundMoney(Number(acc.initial_invested_balance || 0) + investmentMovements);
+      const totalPatrimony = roundMoney(currentLiquid + currentInvested);
 
       const linkedCardIds = cards.filter(c => c.account_id === acc.id).map(c => c.id);
       const creditCardDebt = transactions
