@@ -45,15 +45,25 @@ export const useFinanceData = (userId: string | null) => {
 
       const { data: accountsData } = await supabase.from('accounts').select('*').eq('user_id', userId);
       setAccounts(accountsData || []);
-
+      const  PAGE_SIZE=1000;
+      const  allTransactions:  Transaction[]  =  [];
+      let  from  =  0;
+      while  (true)  {
       const { data: transData, error: transError } = await supabase
         .from('transactions')
         .select('*')
         .eq('user_id', userId)
-        .order('date', { ascending: false });
+        .order('date', { ascending: false })
+        .order('created_at',  {  ascending:  false  })
+        .range(from,  from  +  PAGE_SIZE  -  1);
 
       if (transError) throw transError;
-      setTransactions(transData || []);
+      if  (!transData  ||  transData.length  ===  0)  break;
+        allTransactions.push(...transData);
+        if  (transData.length  <  PAGE_SIZE)  break;
+        from  +=  PAGE_SIZE;
+      }
+      setTransactions(allTransactions);
     } catch (err) {
       console.error('Erro ao sincronizar dados:', err);
     } finally {
