@@ -38,13 +38,16 @@ const AccountManager: React.FC<AccountManagerProps> = ({ accounts, transactions,
   const [color, setColor] = useState('#4f46e5');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+    const  maskMoney  =  (v:  string)  =>  {  const  digits  =  v.replace(/\D/g,  '');  if  (!digits)  return  '';  const  num  =  parseInt(digits,  10)  /  100;  return  num.toLocaleString('pt-BR',  {  minimumFractionDigits:  2,  maximumFractionDigits:  2  });  };
+    const  parseMoney  =  (v:  string)  =>  parseFloat(v.replace(/\./g,  '').replace(',',  '.'))  ||  0;
+  
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
     const success = await onAdd({ 
       name, 
-      initial_balance: parseFloat(initialBalance) || 0, 
-      initial_invested_balance: parseFloat(initialInvested) || 0,
+      initial_balance: parseMoney(initialBalance) || 0, 
+      initial_invested_balance: parseMoney(initialInvested) || 0,
       type, 
       color 
     });
@@ -252,11 +255,11 @@ const AccountManager: React.FC<AccountManagerProps> = ({ accounts, transactions,
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-[10px] font-bold text-slate-400 uppercase block mb-1.5 ml-1">Saldo Líquido Inicial</label>
-                  <input type="number" step="0.01" value={initialBalance} onChange={e => setInitialBalance(e.target.value)} className="w-full px-4 py-3 bg-slate-50 rounded-lg outline-none border-2 border-transparent focus:border-indigo-100 font-bold text-slate-900 text-sm" placeholder="0,00" required />
+                  <input type="text"  inputMode="decimal" value={initialBalance} onChange={e => setInitialBalance(maskMoney(e.target.value)} className="w-full px-4 py-3 bg-slate-50 rounded-lg outline-none border-2 border-transparent focus:border-indigo-100 font-bold text-slate-900 text-sm" placeholder="0,00" required />
                 </div>
                 <div>
                   <label className="text-[10px] font-bold text-indigo-400 uppercase block mb-1.5 ml-1">Reserva / Investido</label>
-                  <input type="number" step="0.01" value={initialInvested} onChange={e => setInitialInvested(e.target.value)} className="w-full px-4 py-3 bg-indigo-50/30 rounded-lg outline-none border-2 border-transparent focus:border-indigo-100 font-bold text-indigo-700 text-sm" placeholder="0,00" />
+                  <input type="text"  inputMode="decimal" value={initialInvested} onChange={e => setInitialInvested(maskMoney(e.target.value)} className="w-full px-4 py-3 bg-indigo-50/30 rounded-lg outline-none border-2 border-transparent focus:border-indigo-100 font-bold text-indigo-700 text-sm" placeholder="0,00" />
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
