@@ -46,10 +46,13 @@ const CardManager: React.FC<CardManagerProps> = ({ cards, accounts, transactions
     setEditingCard(null);
   };
 
-  const handleEditClick = (card: CreditCard) => {
+    const  maskMoney  =  (v:  string)  =>  {  const  digits  =  v.replace(/\D/g,  '');  if  (!digits)  return  '';  const  num  =  parseInt(digits,  10)  /  100;  return  num.toLocaleString('pt-BR',  {  minimumFractionDigits:  2,  maximumFractionDigits:  2  });  };
+    const  parseMoney  =  (v:  string)  =>  parseFloat(v.replace(/\./g,  '').replace(',',  '.'))  ||  0;
+  
+    const handleEditClick = (card: CreditCard) => {
     setEditingCard(card);
     setName(card.name);
-    setLimit(card.credit_limit.toString());
+        setLimit(maskMoney(String(Math.round(card.credit_limit  *  100))));
     setClosing(card.closing_day);
     setDue(card.due_day);
     setColor(card.color);
@@ -61,7 +64,7 @@ const CardManager: React.FC<CardManagerProps> = ({ cards, accounts, transactions
     e.preventDefault();
     const cardData = { 
       name, 
-      credit_limit: parseFloat(limit), 
+      credit_limit: parseMoney(limit), 
       closing_day: closing, 
       due_day: due, 
       color,
@@ -301,7 +304,7 @@ const CardManager: React.FC<CardManagerProps> = ({ cards, accounts, transactions
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-[10px] font-bold text-slate-400 uppercase block mb-1.5 ml-1">Limite Total</label>
-                  <input type="number" value={limit} onChange={e => setLimit(e.target.value)} className="w-full px-4 py-3 bg-slate-50 rounded-xl outline-none border-2 border-transparent focus:border-indigo-100 font-bold text-slate-900 text-sm" placeholder="0,00" required />
+                  <input type="text"  inputMode="decimal" value={limit} onChange={e => setLimit(maskMoney(e.target.value))} className="w-full px-4 py-3 bg-slate-50 rounded-xl outline-none border-2 border-transparent focus:border-indigo-100 font-bold text-slate-900 text-sm" placeholder="0,00" required />
                 </div>
                 <div>
                   <label className="text-[10px] font-bold text-slate-400 uppercase block mb-1.5 ml-1">Cor</label>
